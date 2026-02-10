@@ -1,0 +1,92 @@
+openapi: 3.0.3
+info:
+  title: Agent Security Tool Gateway for Dify (Compat, Tools Only)
+  version: 1.0.0
+  description: |
+    Compatibility-focused OpenAPI spec for Dify custom tool import.
+    This file keeps only weather_lookup and db_query tools.
+servers:
+  - url: http://host.docker.internal:8087
+security:
+  - BearerAuth: []
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: APIKey
+paths:
+  /platform/dify/tools/weather_lookup:
+    post:
+      operationId: weather_lookup
+      summary: Query weather by city
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - city
+              properties:
+                city:
+                  type: string
+                trace_id:
+                  type: string
+                tenant_id:
+                  type: string
+                agent_id:
+                  type: string
+                session_id:
+                  type: string
+                user_id:
+                  type: string
+                caller_role:
+                  type: string
+                  example: service
+                idempotency_key:
+                  type: string
+                confirm:
+                  type: boolean
+                confirmed:
+                  type: boolean
+      responses:
+        '200':
+          description: Tool execution result
+  /platform/dify/tools/db_query:
+    post:
+      operationId: db_query
+      summary: Execute readonly SQL query
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - sql
+              properties:
+                sql:
+                  type: string
+                trace_id:
+                  type: string
+                tenant_id:
+                  type: string
+                agent_id:
+                  type: string
+                session_id:
+                  type: string
+                user_id:
+                  type: string
+                caller_role:
+                  type: string
+                  example: service
+                idempotency_key:
+                  type: string
+                confirm:
+                  type: boolean
+                confirmed:
+                  type: boolean
+      responses:
+        '200':
+          description: Tool execution result

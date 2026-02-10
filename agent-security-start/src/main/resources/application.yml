@@ -1,0 +1,190 @@
+spring:
+  application:
+    name: agent-security
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.neo4j.Neo4jAutoConfiguration
+
+agent:
+  security:
+    auth:
+      enabled: true
+      mode: api-key
+      require-mtls: false
+      api-keys:
+        - change-me-for-production
+      jwt:
+        secret: change-me-jwt-secret
+        issuer: ""
+        audience: ""
+        clock-skew-seconds: 60
+      rbac:
+        admin-roles: [admin]
+        operator-roles: [ops, security, admin]
+        model-invoke-roles: [user, service, admin]
+        tool-invoke-roles: [user, service, admin]
+        skill-invoke-roles: [user, service, admin]
+        a2a-invoke-roles: [service, admin]
+        scan-roles: [security, admin]
+        policy-roles: [admin]
+        audit-roles: [security, admin]
+      abac:
+        enforce-tenant-match: true
+        enforce-agent-match: false
+        enforce-tool-scope: true
+        enforce-skill-scope: true
+      mtls:
+        enabled: false
+        trusted-subject-contains: []
+        trusted-issuer-contains: []
+        subject-role-mappings: {}
+
+    provider:
+      model:
+        type: openai-compatible
+        base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+        api-key: sk-151d633153c94731a7a30fecf3ec3024
+        connect-timeout-millis: 3000
+        read-timeout-millis: 15000
+
+    gateway:
+      default-tenant-id: default-tenant
+      default-agent-id: default-agent
+      max-model-in-flight: 200
+      max-tool-in-flight: 500
+
+    a2a:
+      signature-enabled: true
+      hmac-secret: change-me-a2a-secret
+      replay-window-millis: 300000
+      nonce-ttl-millis: 300000
+      transport: http
+      high-risk-intents:
+        - execute_tool
+        - delete_data
+        - external_post
+        - cross_tenant_export
+      kafka:
+        enabled: false
+        listener-enabled: false
+        bootstrap-servers: localhost:9092
+        client-id: agent-security-a2a
+        inbound-topic: agent-security.a2a.inbound
+        outbound-topic: agent-security.a2a.outbound
+        group-id: agent-security-a2a-gateway
+        auto-offset-reset: latest
+
+    policy:
+      high-risk-action: ask-user   # ask-user | block
+      admin-bypass: true
+      behavior-boundary:
+        enabled: false
+        rules:
+          - name: finance-agent-tool-guard
+            enabled: false
+            action: BLOCK          # BLOCK | ASK_USER
+            risk-score: 95
+            reason: finance agent cannot call db.query directly
+            phases: [TOOL_REQUEST]
+            tenant-ids: [default-tenant]
+            agent-ids: [finance-agent]
+            caller-roles: [service]
+            deny-tools: [db.query]
+            deny-models: []
+            deny-skills: []
+            deny-a2a-intents: []
+            deny-kb-doc-ids: []
+            deny-mcp-tools: []
+            payload-keywords: []
+
+    storage:
+      # mode: memory | redis | doris | hybrid | mysql
+      # - memory: 全内存（本地快速调试）
+      # - redis: 全部走 Redis
+      # - doris: 审计与扫描报告走 Doris，其余内存
+      # - hybrid: 审计与报告双写 Doris+Redis，配置类数据走 Redis
+      # - mysql: 平台连接/Agent/MCP 任务与运行记录走 MySQL（生产建议）
+      mode: memory
+      redis:
+        enabled: false
+        host: 127.0.0.1
+        port: 6379
+        password: ""
+        database: 0
+        timeout-millis: 1500
+        audit-ttl-days: 7
+        audit-recent-cache-size: 5000
+        scan-report-ttl-days: 14
+        scan-report-cache-size: 500
+      doris:
+        enabled: false
+        jdbc-url: ""
+        username: root
+        password: ""
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        auto-create-tables: false
+        audit-table: agent_security_audit_events
+        report-table: agent_security_scan_reports
+      mysql:
+        enabled: false
+        jdbc-url: ""
+        username: root
+        password: ""
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        auto-create-tables: false
+        platform-connection-table: agent_security_platform_connections
+        agent-registration-table: agent_security_agent_registrations
+        mcp-task-table: agent_security_mcp_scan_tasks
+        mcp-task-run-table: agent_security_mcp_scan_task_runs
+
+    control:
+      enabled: true
+      task-run-history-limit: 100
+      tenant-run-history-limit: 500
+      overview-audit-limit: 2000
+      dify-sync:
+        enabled: true
+        connect-timeout-millis: 3000
+        read-timeout-millis: 10000
+        max-apps-per-sync: 100
+      scheduler:
+        enabled: true
+        fixed-delay-millis: 30000
+        initial-delay-millis: 10000
+        batch-size: 20
+
+    offline-scan:
+      enabled: false
+      fixed-delay-millis: 300000
+      initial-delay-millis: 30000
+      recent-audit-limit: 3000
+      report-top-n: 20
+      tenant-id: default-tenant
+      graph:
+        enabled: true
+        max-nodes: 1000
+        max-edges: 5000
+        detect-cycles: true
+        neo4j:
+          enabled: false
+          uri: bolt://localhost:7687
+          username: neo4j
+          password: neo4j
+          database: neo4j
+
+    hardening:
+      # 弱配置检测：建议生产开启 fail-fast，避免默认密钥误上线
+      warn-on-default-secrets: true
+      fail-fast-on-default-secrets: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env,configprops
+  endpoint:
+    health:
+      show-details: always
+
+server:
+  port: 8087

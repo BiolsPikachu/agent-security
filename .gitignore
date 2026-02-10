@@ -1,0 +1,4 @@
+**/target/
+.m2-local/
+agent-security-console/node_modules/
+agent-security-console/dist/

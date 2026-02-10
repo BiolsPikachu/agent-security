@@ -1,0 +1,22 @@
+package com.agentsecurity.common.audit;
+
+public enum AuditEventType {
+    A2A_REQUEST,
+    A2A_RESPONSE,
+    A2A_BLOCKED,
+    MODEL_REQUEST,
+    MODEL_RESPONSE,
+    MODEL_BLOCKED,
+    SKILL_REQUEST,
+    SKILL_RESPONSE,
+    SKILL_BLOCKED,
+    TOOL_REQUEST,
+    TOOL_RESPONSE,
+    TOOL_BLOCKED,
+    KB_INGESTED,
+    KB_QUARANTINED,
+    MCP_SCAN,
+    CONTROL_SYNC,
+    POLICY_HIT,
+    OUTPUT
+}

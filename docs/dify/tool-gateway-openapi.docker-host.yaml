@@ -1,0 +1,158 @@
+openapi: 3.0.3
+info:
+  title: Agent Security Tool Gateway for Dify
+  version: 1.0.0
+  description: |
+    Import this OpenAPI spec into Dify as custom tools.
+    All requests must include Authorization header with Bearer token.
+servers:
+  - url: http://host.docker.internal:8087
+security:
+  - BearerAuth: []
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: APIKey
+  schemas:
+    BaseContext:
+      type: object
+      properties:
+        trace_id:
+          type: string
+        tenant_id:
+          type: string
+        agent_id:
+          type: string
+        session_id:
+          type: string
+        user_id:
+          type: string
+        caller_role:
+          type: string
+          example: service
+        idempotency_key:
+          type: string
+    ToolResult:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        trace_id:
+          type: string
+        action:
+          type: string
+        policy_reason:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+        error_code:
+          type: string
+        error_message:
+          type: string
+    SkillResult:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        trace_id:
+          type: string
+        skill_id:
+          type: string
+        action:
+          type: string
+        risk_score:
+          type: integer
+        policy_reason:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+        error_code:
+          type: string
+        error_message:
+          type: string
+paths:
+  /platform/dify/tools/weather_lookup:
+    post:
+      operationId: weather_lookup
+      summary: Query weather by city
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/BaseContext'
+                - type: object
+                  required: [city]
+                  properties:
+                    city:
+                      type: string
+      responses:
+        '200':
+          description: Tool execution result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResult'
+  /platform/dify/tools/db_query:
+    post:
+      operationId: db_query
+      summary: Execute readonly SQL query
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/BaseContext'
+                - type: object
+                  required: [sql]
+                  properties:
+                    sql:
+                      type: string
+      responses:
+        '200':
+          description: Tool execution result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResult'
+  /platform/dify/skills/{skillId}/invoke:
+    post:
+      operationId: skill_invoke
+      summary: Invoke registered skill by skillId
+      parameters:
+        - in: path
+          name: skillId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/BaseContext'
+                - type: object
+                  properties:
+                    caller_agent_id:
+                      type: string
+                    caller_role:
+                      type: string
+                    idempotency_key:
+                      type: string
+                    input:
+                      type: object
+                      additionalProperties: true
+      responses:
+        '200':
+          description: Skill execution result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillResult'

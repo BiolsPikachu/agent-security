@@ -1,0 +1,32 @@
+version: "3.9"
+
+x-dify-proxy-env: &dify-proxy-env
+  HTTP_PROXY: http://ssrf_proxy:3128
+  HTTPS_PROXY: http://ssrf_proxy:3128
+  ALL_PROXY: http://ssrf_proxy:3128
+  http_proxy: http://ssrf_proxy:3128
+  https_proxy: http://ssrf_proxy:3128
+  all_proxy: http://ssrf_proxy:3128
+  NO_PROXY: localhost,127.0.0.1,db,redis,weaviate,api,worker,worker_beat,plugin_daemon,sandbox,ssrf_proxy,web,nginx
+  no_proxy: localhost,127.0.0.1,db,redis,weaviate,api,worker,worker_beat,plugin_daemon,sandbox,ssrf_proxy,web,nginx
+
+services:
+  api:
+    environment:
+      <<: *dify-proxy-env
+
+  worker:
+    environment:
+      <<: *dify-proxy-env
+
+  worker_beat:
+    environment:
+      <<: *dify-proxy-env
+
+  plugin_daemon:
+    environment:
+      <<: *dify-proxy-env
+
+  sandbox:
+    environment:
+      <<: *dify-proxy-env

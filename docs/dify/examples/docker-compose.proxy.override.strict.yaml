@@ -1,0 +1,38 @@
+version: "3.9"
+
+# Strict egress profile:
+# 1) Dify core services always use ssrf_proxy as outbound proxy.
+# 2) NO_PROXY keeps only internal dependencies, excludes host.docker.internal/localhost.
+# 3) Combine with host/network firewall for true "direct outbound denied".
+
+x-dify-proxy-env-strict: &dify-proxy-env-strict
+  HTTP_PROXY: http://ssrf_proxy:3128
+  HTTPS_PROXY: http://ssrf_proxy:3128
+  ALL_PROXY: http://ssrf_proxy:3128
+  http_proxy: http://ssrf_proxy:3128
+  https_proxy: http://ssrf_proxy:3128
+  all_proxy: http://ssrf_proxy:3128
+  NO_PROXY: db,redis,weaviate,api,worker,worker_beat,plugin_daemon,sandbox,ssrf_proxy,web,nginx
+  no_proxy: db,redis,weaviate,api,worker,worker_beat,plugin_daemon,sandbox,ssrf_proxy,web,nginx
+
+services:
+  api:
+    environment:
+      <<: *dify-proxy-env-strict
+
+  worker:
+    environment:
+      <<: *dify-proxy-env-strict
+
+  worker_beat:
+    environment:
+      <<: *dify-proxy-env-strict
+
+  plugin_daemon:
+    environment:
+      <<: *dify-proxy-env-strict
+
+  sandbox:
+    environment:
+      <<: *dify-proxy-env-strict
+

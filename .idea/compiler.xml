@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="agent-security-common" />
+        <module name="agent-security-model-gateway" />
+        <module name="agent-security-audit-center" />
+        <module name="agent-security-storage-memory" />
+        <module name="agent-security-storage-doris" />
+        <module name="agent-security-tool-gateway" />
+        <module name="agent-security-storage-mysql" />
+        <module name="agent-security-start" />
+        <module name="agent-security-storage-redis" />
+        <module name="agent-security-policy-engine" />
+        <module name="agent-security-storage-api" />
+      </profile>
+    </annotationProcessing>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="agent-security-audit-center" options="-parameters" />
+      <module name="agent-security-common" options="-parameters" />
+      <module name="agent-security-model-gateway" options="-parameters" />
+      <module name="agent-security-policy-engine" options="-parameters" />
+      <module name="agent-security-start" options="-parameters" />
+      <module name="agent-security-storage-api" options="-parameters" />
+      <module name="agent-security-storage-doris" options="-parameters" />
+      <module name="agent-security-storage-memory" options="-parameters" />
+      <module name="agent-security-storage-mysql" options="-parameters" />
+      <module name="agent-security-storage-redis" options="-parameters" />
+      <module name="agent-security-tool-gateway" options="-parameters" />
+    </option>
+  </component>
+</project>
